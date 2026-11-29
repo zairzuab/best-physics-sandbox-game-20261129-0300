@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tumbleyard — Build it. Break it. Beat it.</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #101623;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #wrap { display: flex; flex-direction: column; height: 100vh; }
+  #stage { position: relative; flex: 1; min-height: 0; }
+  #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  /* Read aloud, never shown: the status line screen readers announce. */
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #toolbar {
+    display: flex; gap: 6px; align-items: center; justify-content: center;
+    padding: 8px 10px; background: #1d2636; border-top: 2px solid #33405c;
+    flex-wrap: wrap;
+  }
+  .tool {
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    min-width: 76px; padding: 7px 8px 6px; border-radius: 8px; cursor: pointer;
+    background: #252b38; color: #eef1f5; border: 2px solid #33405c;
+    font-family: inherit;
+  }
+  .tool:hover { border-color: #f2c94c; }
+  .tool.active { background: #f2c94c; color: #1d2636; border-color: #f2c94c; }
+  .tool.action { background: #2a3348; }
+  .tool-name { font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .tool-key {
+    font-size: 11px; color: #9aa7bd; background: rgba(0,0,0,0.25);
+    border-radius: 4px; padding: 0 5px;
+  }
+  .tool.active .tool-key { color: #1d2636; background: rgba(0,0,0,0.15); }
+  .hidden { display: none !important; }
+  .overlay {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(16,22,35,0.45); z-index: 5;
+  }
+  .panel {
+    background: #1d2636; border: 3px solid #33405c; border-radius: 16px;
+    padding: 28px 36px; text-align: center; color: #eef1f5; max-width: 560px;
+  }
+  .panel h1 { margin: 0 0 4px; font-size: 54px; letter-spacing: 2px; color: #fff; }
+  .panel h2 { margin: 0 0 14px; font-size: 40px; color: #f2c94c; }
+  .tagline { margin: 0 0 18px; font-size: 19px; color: #f2c94c; font-weight: 700; }
+  .panel p { margin: 6px 0; color: #9aa7bd; font-size: 15px; line-height: 1.5; }
+  .panel p b { color: #eef1f5; }
+  .modes { display: flex; gap: 10px; margin: 20px 0 8px; }
+  .mode-btn {
+    flex: 1; padding: 12px 10px; border-radius: 10px; cursor: pointer;
+    background: #f2c94c; color: #1d2636; border: none;
+    font-family: inherit; font-size: 15px; font-weight: 800;
+  }
+  .mode-btn:hover { filter: brightness(1.08); }
+  .mode-btn small { display: block; font-size: 12px; font-weight: 600; margin-top: 3px; }
+  .mode-btn.alt { background: #252b38; color: #eef1f5; border: 2px solid #33405c; }
+  .keys { font-size: 13px; color: #9aa7bd; margin-top: 14px; }
+  .big-btn {
+    padding: 12px 26px; border-radius: 10px; cursor: pointer; margin: 6px 4px 0;
+    background: #f2c94c; color: #1d2636; border: none;
+    font-family: inherit; font-size: 16px; font-weight: 800;
+  }
+  .big-btn.alt { background: #252b38; color: #eef1f5; border: 2px solid #33405c; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <canvas id="game" aria-label="Tumbleyard: a physics sandbox. Build towers, planks and balls, then smash them with a wrecking ball or a bomb."></canvas>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div id="title" class="overlay">
+      <div class="panel">
+        <h1>TUMBLEYARD</h1>
+        <p class="tagline">Build it. Break it. Beat it.</p>
+        <p>A physics sandbox: stack wood and steel, span planks, roll wheels — then
+        bring it all down with a wrecking ball or a bomb. Wood snaps under stress:
+        watch the joints glow red before they give way.</p>
+        <div class="modes">
+          <button type="button" class="mode-btn" data-mode="free">Free Build<small>Sandbox, no limits</small></button>
+          <button type="button" class="mode-btn alt" data-mode="star">Reach the Star<small>Build up to the gold star</small></button>
+          <button type="button" class="mode-btn alt" data-mode="knock">Knockdown<small>Topple the red tower</small></button>
+        </div>
+        <p class="keys">Click to place · Drag for planks and grabbing · <b>1–9</b> tools · <b>G</b> moon gravity · <b>F</b> fire cannon · <b>P</b> pause · <b>M</b> mute</p>
+      </div>
+    </div>
+    <div id="win" class="overlay hidden">
+      <div class="panel">
+        <h2 id="winTitle">YOU WIN!</h2>
+        <p id="winScore"></p>
+        <p>Your tower stood, your aim was true — the yard is yours.</p>
+        <button type="button" class="big-btn" id="winAgain">Play again</button>
+        <button type="button" class="big-btn alt" id="winMenu">Change mode</button>
+      </div>
+    </div>
+  </div>
+  <div id="toolbar" role="toolbar" aria-label="Build tools"></div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
